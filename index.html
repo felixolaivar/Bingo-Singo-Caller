@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MPOWER SINGO BINGO - FUN FRIDAY</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;}
+
+body{
+    margin:0;
+    padding:20px;
+    font-family:'Poppins', sans-serif;
+    color:white;
+    overflow-x:hidden;
+    background:
+        linear-gradient(rgba(0,0,0,.65), rgba(0,0,0,.65)),
+        url('https://img.magnific.com/free-vector/red-abstract-geometric-shape-with-grid-line-pattern_1409-1890.jpg');
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+}
+
+/* MARQUEE */
+.marquee span{
+    display:inline-block;
+    font-size:70px;
+    font-weight:bold;
+    animation: bounce 6s linear infinite alternate;
+}
+
+@keyframes bounce{
+    0%{transform:translateX(0%);}
+    100%{transform:translateX(calc(100vw - 100% - 40px));}
+}
+
+/* BOARD */
+.board{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:10px;
+    height:68vh;
+    width:100%;
+    margin:auto;
+}
+
+/* COLUMN */
+.column{
+    background:rgba(26,26,26,0.7);
+    border-radius:12px;
+    padding:10px;
+    overflow-y:auto;
+}
+
+/* SONG BUTTON */
+.song{
+    width:100%;
+    text-align:center;
+    font-weight:600;
+    border:none;
+    background:rgba(255,255,255,0.08);
+    margin:2.5px 0;
+    padding:10px;
+    border-radius:5px;
+    cursor:pointer;
+    font-size:14px;
+    color:white;
+    transition: all 0.25s ease;
+}
+
+.song:hover{
+    background: rgba(255, 0, 0, 0.15);
+    transform: translateY(-2px) scale(1.03);
+    box-shadow:
+        0 0 5px rgba(255, 0, 0, 0.6),
+        0 0 15px rgba(255, 0, 0, 0.5),
+        0 0 30px rgba(255, 0, 0, 0.4),
+        0 0 60px rgba(255, 0, 0, 0.2);
+    border: 1px solid rgba(255, 0, 0, 0.8);
+    animation: neonPulse 1.2s infinite alternate;
+}
+
+@keyframes neonPulse{
+    0%{
+        box-shadow:
+            0 0 5px rgba(255, 0, 0, 0.5),
+            0 0 15px rgba(255, 0, 0, 0.4),
+            0 0 25px rgba(255, 0, 0, 0.2);
+    }
+    100%{
+        box-shadow:
+            0 0 10px rgba(255, 0, 0, 0.8),
+            0 0 25px rgba(255, 0, 0, 0.6),
+            0 0 45px rgba(255, 0, 0, 0.3);
+    }
+}
+
+.song.active{background:#ff0000;}
+
+/* PATTERN */
+.pattern-title{
+    text-align:center;
+    font-weight:500;
+    margin-bottom:8px;
+    color:#ff3b3b;
+}
+
+.pattern-box{
+    background:rgba(255,255,255,0.12);
+    border-radius:8px;
+    padding:7px;
+    margin-bottom:5px;
+    text-align:center;
+    cursor:pointer;
+}
+
+.pattern-box.win{
+    border:2px solid #ff0000;
+    box-shadow: 0 0 10px rgba(255,0,0,0.6);
+}
+
+.pattern-grid{
+    display:grid;
+    grid-template-columns:repeat(5, 10px);
+    gap:3px;
+    justify-content:center;
+    margin-top:8px;
+}
+
+.cell{
+    width:10px;
+    height:10px;
+    background:rgba(255,255,255,0.2);
+    border-radius:2px;
+}
+
+.cell.active{
+    background:#ff0000;
+}
+
+/* SELECTED LIST */
+#selectedList{
+    margin:20px auto;
+    padding:10px;
+    background:rgba(0,0,0,0.6);
+    border-radius:10px;
+    width:80%;
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:10px;
+    font-size:13px;
+}
+
+.song-chip{
+    padding:5px 10px;
+    background:rgba(255,255,255,0.12);
+    border-radius:8px;
+}
+
+/* ================= COUNTDOWN ================= */
+#countdownOverlay{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.92);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+#countdownNumber{
+    font-size:500px;
+    font-weight:700;
+    color:#ff0000;
+    text-shadow:
+        0 0 10px rgba(255,0,0,0.8),
+        0 0 30px rgba(255,0,0,0.6),
+        0 0 60px rgba(255,0,0,0.4);
+    animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.2);}
+    100%{transform:scale(1);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- COUNTDOWN OVERLAY -->
+<div id="countdownOverlay">
+    <div id="countdownNumber">5</div>
+</div>
+
+<div class="marquee">
+  <span>MPOWER SUPER SINGO BINGO - FUN FRIDAY!</span>
+</div>
+
+
+<div class="board" id="board"></div>
+<div id="selectedList"></div>
+
+<script>
+
+const songs = [
+"2012","Doo Bi Doo","Hips Dont Lie","Numb","Sk8er Boi",
+"Angel","DUNGKA!","Hot in Herre","On The Floor","Solo",
+"APT","Espresso","Ilongga","Oohh Lala Baby","Super Bass",
+"Ask For More","Finesse","Insomnia","Party Rock Anthem","Taki Taki",
+"Baby","Fire","I wanna Dance with Somebody","Prinsipal","Tala",
+"Basket Case","Fireball","Kikay","Pump It","That's What You Get",
+"Beautiful Girls","Gangnam Style","Last Friday Night","Raining in Manila","Touch",
+"Buttons","Gasolina","Like A G6","Salamin, Salamin","Toxic",
+"Cebuana","GENTO","Live While Where Young","Sayaw Mga Choy","Uptown Girl",
+"Celebration","Get Down","Low","September","Waka Waka",
+"Cherry On Top","Gikumot-Kumot","Man I Need","Seven","Wannabe",
+"Come On Over","Girl In the Mirror","Marikit","Shake It Off","We Like to Party!",
+"Dahil Sayo","Girls Just Want to Have Fun","Material Girl","Shots","What is Love?",
+"Dancing Queen","Give Me Everything","Miss Independent","Shout Out to My Ex","Whine Up",
+"Danza Kuduro","Gugmang Ga Aso-Aso","Modelong Charing","Single Ladies","YMCA"
+];
+
+const selectedSongs = [];
+const selectedPatterns = [];
+
+function renderSelected(){
+    const box = document.getElementById("selectedList");
+    box.innerHTML = "<b>SELECTED SONGS:</b>";
+    selectedSongs.forEach((s,i)=>{
+        const span=document.createElement("span");
+        span.className="song-chip";
+        span.textContent=`${i+1}. ${s}`;
+        box.appendChild(span);
+    });
+}
+
+function buildBoard(){
+    const board=document.getElementById("board");
+    board.innerHTML="";
+
+    const cols=[["pA"],[],[],[],[],[],["pB"]];
+
+    songs.forEach((song,i)=>{
+        cols[(i%5)+1].push(song);
+    });
+
+    cols.forEach((col,idx)=>{
+        const div=document.createElement("div");
+        div.className="column";
+
+        if(idx === 0){
+            const title=document.createElement("div");
+            title.className="pattern-title";
+            title.textContent="PATTERNS GAME 1";
+            div.appendChild(title);
+
+            const patterns=[
+              {name:"Post Stamp", cells:[3,4,8,9]},
+              {name:"Cursor", cells:[0,1,2,5,6,10,12,18,24]},
+              {name:"Letter X", cells:[0,4,6,8,12,16,18,20,24]},
+              {name:"Cross", cells:[2,7,10,11,12,13,14,17,22]},
+              {name:"Peace", cells:[2,7,12,16,17,18,20,22,24]},
+            ];
+
+            patterns.forEach(p=>{
+                const box=document.createElement("div");
+                box.className="pattern-box";
+                box.innerHTML=`${p.name}<div class="pattern-grid"></div>`;
+
+                const grid=box.querySelector(".pattern-grid");
+
+                for(let i=0;i<25;i++){
+                    const cell=document.createElement("div");
+                    cell.className="cell";
+                    if(p.cells.includes(i)) cell.classList.add("active");
+                    grid.appendChild(cell);
+                }
+
+                box.onclick=()=>box.classList.toggle("win");
+                div.appendChild(box);
+            });
+        }
+
+        else if(idx === 6){
+            const title=document.createElement("div");
+            title.className="pattern-title";
+            title.textContent="PATTERNS GAME 2";
+            div.appendChild(title);
+
+            const patterns=[
+                  {name:"4 Corners", cells:[0,4,20,24], prize:50},
+              {name:"Small Box", cells:[6,7,8,11,12,13,16,17,18], prize:50},
+              {name:"Seven", cells:[0,1,2,3,4,8,12,16,20], prize:50},
+              {name:"Diamond", cells:[2,6,8,10,14,16,18,22], prize:50},
+              {name:"Letter I", cells:[0,1,2,3,4,7,12,17,20,21,22,23,24], prize:50},
+
+            ];
+
+            patterns.forEach(p=>{
+                const box=document.createElement("div");
+                box.className="pattern-box";
+                box.innerHTML=`${p.name}<div class="pattern-grid"></div>`;
+
+                const grid=box.querySelector(".pattern-grid");
+
+                for(let i=0;i<25;i++){
+                    const cell=document.createElement("div");
+                    cell.className="cell";
+                    if(p.cells.includes(i)) cell.classList.add("active");
+                    grid.appendChild(cell);
+                }
+
+                box.onclick=()=>box.classList.toggle("win");
+                div.appendChild(box);
+            });
+        }
+
+        else{
+            col.forEach(song=>{
+                const btn=document.createElement("button");
+                btn.className="song";
+                btn.textContent=song;
+
+                btn.onclick=()=>{
+                    btn.classList.toggle("active");
+                    if(btn.classList.contains("active")){
+                        if(!selectedSongs.includes(song)) selectedSongs.push(song);
+                    } else {
+                        selectedSongs.splice(selectedSongs.indexOf(song),1);
+                    }
+                    renderSelected();
+                };
+
+                div.appendChild(btn);
+            });
+        }
+
+        board.appendChild(div);
+    });
+}
+
+buildBoard();
+renderSelected();
+
+/* ================= COUNTDOWN LOGIC ================= */
+let count = 5;
+const overlay = document.getElementById("countdownOverlay");
+const number = document.getElementById("countdownNumber");
+
+const timer = setInterval(()=>{
+    count--;
+    number.textContent = count;
+
+    if(count <= 0){
+        clearInterval(timer);
+        overlay.style.display = "none";
+    }
+},1000);
+
+</script>
+
+</body>
+</html>
