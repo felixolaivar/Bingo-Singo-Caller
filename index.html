@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SING BINGO CALLER LIST</title>
+<title>MPOWER SINGO BINGO - FUN FRIDAY</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 
@@ -191,6 +191,16 @@ body{
     50%{transform:scale(1.2);}
     100%{transform:scale(1);}
 }
+
+.bigImage{
+    width:800px;
+    max-width:100%;
+    height:auto;
+    display:block;
+    margin:0 auto;
+}
+
+
 </style>
 </head>
 
@@ -201,9 +211,15 @@ body{
     <div id="countdownNumber">5</div>
 </div>
 
-<div class="marquee">
-  <span>MPOWER SUPER SINGO BINGO - FUN FRIDAY!</span>
+<img src="https://raw.githubusercontent.com/felixolaivar/Bingo/main/final.png"
+     alt="Singo Bingo Logo"
+     class="bigImage">
+
+<div style="text-align:center;margin:20px 0;">
+    <button id="game1Btn" onclick="loadGame(1)">GAME 1</button>
+    <button id="game2Btn" onclick="loadGame(2)">GAME 2</button>
 </div>
+
 
 
 <div class="board" id="board"></div>
@@ -229,8 +245,32 @@ const songs = [
 "Danza Kuduro","Gugmang Ga Aso-Aso","Modelong Charing","Single Ladies","YMCA"
 ];
 
+const columns2 = [
+["22","24/7,365","A Whole New World","Ale","Bad Guy","Bagsakan","Bang Bang","Biyahe","Black Magic","Call Me Maybe","Cant Stop the Feeling","Cheap Thrills","Country Road","Crazy In Love","Debut"],
+["Dilaw","Domino","Don Romantiko","Don't Love You No More","Don't Say You Love Me","Don't Stop the Music","Dynamite","Eenie Meenie","Ehu Girl","Flowers","Geronimo","Girlfriend","Golden","Hate That I Love You","How Far I'll Go"],
+["I Don't Mind","I Gotta Feeling","I Stay In Love","IDGAF","Irreplaceable","Just Dance","Let It Go","Like Jennie","Love Drunk","Love On Top","Love Will Keep Us Alive","Me Love","Ob-La-Di, Ob-La-Da","On Bended Knee","Otso-Otso"],
+["Para Sa Iyo","Perfect Strangers","Please Please Please","Price Tag","Pyramis","Rapstar","Rewrite the Stars","Roses","Rude","Rude Boy","Sabak Daddy","Simpleng Tao","Smack That","So Easy (To Fall in Love)","Soda Pop"],
+["Starships","Style","Sun and Moon","Super Bass","Symphony","Tao Lang","Tatsulok","Tearin' Up My Heart","The Great Escape","This Is What You Came For","Tilaw Ra","Versace on the Floor","Water","We're All in This Together","Without Me"]
+];
+
 const selectedSongs = [];
 const selectedPatterns = [];
+
+let currentGame = 1;
+
+function loadGame(game){
+    currentGame = game;
+
+    selectedSongs.length = 0;
+    renderSelected();
+    buildBoard();
+
+    document.getElementById("game1Btn").style.background =
+        game === 1 ? "#ff0000" : "";
+
+    document.getElementById("game2Btn").style.background =
+        game === 2 ? "#ff0000" : "";
+}
 
 function renderSelected(){
     const box = document.getElementById("selectedList");
@@ -247,11 +287,21 @@ function buildBoard(){
     const board=document.getElementById("board");
     board.innerHTML="";
 
-    const cols=[["pA"],[],[],[],[],[],["pB"]];
+  const cols = [["pA"],[],[],[],[],[],["pB"]];
+
+if(currentGame === 1){
 
     songs.forEach((song,i)=>{
         cols[(i%5)+1].push(song);
     });
+
+}else{
+
+    for(let i=0;i<5;i++){
+        cols[i+1] = [...columns2[i]];
+    }
+
+}
 
     cols.forEach((col,idx)=>{
         const div=document.createElement("div");
@@ -260,7 +310,7 @@ function buildBoard(){
         if(idx === 0){
             const title=document.createElement("div");
             title.className="pattern-title";
-            title.textContent="PATTERNS GAME 1";
+            title.textContent = currentGame === 1 ? "PATTERNS GAME 1" : "PATTERNS GAME 2";
             div.appendChild(title);
 
             const patterns=[
@@ -293,7 +343,7 @@ function buildBoard(){
         else if(idx === 6){
             const title=document.createElement("div");
             title.className="pattern-title";
-            title.textContent="PATTERNS GAME 2";
+            title.textContent = currentGame === 1 ? "PATTERNS GAME 1" : "PATTERNS GAME 2";
             div.appendChild(title);
 
             const patterns=[
@@ -350,6 +400,7 @@ function buildBoard(){
 
 buildBoard();
 renderSelected();
+loadGame(1);
 
 /* ================= COUNTDOWN LOGIC ================= */
 let count = 5;
